@@ -70,6 +70,7 @@ jobs:
         with:
           name: trade-desky-watcher-macos
           path: dist/*.dmg
+          retention-days: 15
 
   build-win:
     needs: test
@@ -98,6 +99,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*-setup.exe
+          retention-days: 15
 
   release:
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
