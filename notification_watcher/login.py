@@ -127,12 +127,24 @@ FDA_SETTINGS_URLS = (
     "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles",
     "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles",
 )
+ACCESSIBILITY_SETTINGS_URLS = (
+    "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility",
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+)
 
 
-def open_full_disk_access_settings() -> None:
+def _open_settings_urls(urls: tuple[str, ...]) -> None:
     if sys.platform != "darwin":
         return
-    for url in FDA_SETTINGS_URLS:
+    for url in urls:
         result = subprocess.run(["open", url], check=False, timeout=5)
         if result.returncode == 0:
             return
+
+
+def open_full_disk_access_settings() -> None:
+    _open_settings_urls(FDA_SETTINGS_URLS)
+
+
+def open_accessibility_settings() -> None:
+    _open_settings_urls(ACCESSIBILITY_SETTINGS_URLS)

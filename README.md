@@ -30,6 +30,8 @@ python3 notification_app.py
 
 Grant **Full Disk Access** to Terminal or Trade Desky Watcher in System Settings → Privacy & Security.
 
+SPX3 Discord banners often contain only the embed title (`LONG OPENED`). The watcher fills in Chart time, Entry, and Signal from Discord's local cache. Keep Discord desktop running. On macOS, grant **Accessibility** as well so the watcher can read the embed when that channel is already open.
+
 ### Windows (from source)
 
 ```bash

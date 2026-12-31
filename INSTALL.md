@@ -15,7 +15,8 @@ Get the latest release from [tradedesky.chapilabs.com/download](https://tradedes
 1. Open the DMG and drag **Trade Desky Watcher** to Applications.
 2. Launch the app from Applications.
 3. Grant **Full Disk Access** (System Settings → Privacy & Security → Full Disk Access → add Trade Desky Watcher).
-4. Menu bar icon should show **Status: Watching** when ready.
+4. Grant **Accessibility** so SPX3 embeds can be read when Discord already has `#terminal2-alerts` open.
+5. Menu bar icon should show **Status: Watching** when ready.
 
 ### macOS Sequoia / Tahoe
 

@@ -4,6 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
+from notification_watcher.discord_embed import enrich_discord_body
 from notification_watcher.types import DeliveredDate, Notification, OnError, OnNotification
 
 SEEN_MAX = 5000
@@ -52,7 +53,8 @@ def _interruptible_sleep(seconds: float, stop_flag) -> bool:
 
 def _max_delivered_date(notifications: list[Notification]) -> DeliveredDate:
     best: DeliveredDate = None
-    for *_, delivered_date in notifications:
+    for item in notifications:
+        delivered_date = item[5]
         if delivered_date is not None and (best is None or delivered_date > best):
             best = delivered_date
     return best
@@ -85,12 +87,20 @@ def watch(
             batch = list(
                 backend.iter_notifications(db_path, resolved_filter, since_date=since_date)
             )
-            for app_id, title, subtitle, body, _presented, delivered_date in reversed(batch):
+            for item in reversed(batch):
+                app_id, title, subtitle, body, _presented, delivered_date = item[:6]
+                meta = item[6] if len(item) > 6 else {}
                 if stop_flag and stop_flag():
                     return
                 key = (app_id, title, subtitle, body, delivered_date)
                 if seen.add(key):
-                    on_notification(app_id, title, subtitle, body, delivered_date)
+                    on_notification(
+                        app_id,
+                        title,
+                        subtitle,
+                        enrich_discord_body(app_id, title, subtitle, body, meta),
+                        delivered_date,
+                    )
             new_max = _max_delivered_date(batch)
             if new_max is not None:
                 since_date = new_max

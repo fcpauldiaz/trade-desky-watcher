@@ -4,7 +4,16 @@ from typing import Callable
 from notification_watcher.product import DEFAULT_INGEST_URL, DEFAULT_PLATFORM_URL
 
 DeliveredDate = float | None
-Notification = tuple[str, str, str, str, int | None, DeliveredDate]
+DiscordNotificationMeta = dict[str, str]
+Notification = tuple[
+    str,
+    str,
+    str,
+    str,
+    int | None,
+    DeliveredDate,
+    DiscordNotificationMeta,
+]
 OnNotification = Callable[[str, str, str, str, DeliveredDate], None]
 OnError = Callable[[Exception], None]
 

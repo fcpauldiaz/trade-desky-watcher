@@ -10,8 +10,14 @@ DATA_FILES = [("assets", ["assets/icon.icns", "assets/icon.png"])]
 OPTIONS = {
     "argv_emulation": False,
     "iconfile": "assets/icon.icns",
-    "includes": ["notification_watcher", "ingest_sender", "notification_watcher.native_update"],
-    "packages": ["rumps", "objc", "Foundation", "AppKit"],
+    "includes": [
+        "notification_watcher",
+        "ingest_sender",
+        "notification_watcher.native_update",
+        "notification_watcher.discord_embed",
+        "notification_watcher.discord_ax",
+    ],
+    "packages": ["rumps", "objc", "Foundation", "AppKit", "ApplicationServices"],
     "strip": False,
     "plist": {
         **macos_bundle_plist(__version__),

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import ingest_sender
 from notification_watcher.config import load_config
+from notification_watcher.discord_embed import enrich_discord_body
 from notification_watcher.platform import get_backend
 from notification_watcher.watcher import watch
 
@@ -31,9 +32,10 @@ def print_notification(
 
 def run_once(db_path: Path, app_filter: str | None, backend) -> None:
     count = 0
-    for app_id, title, subtitle, body, _presented, delivered_date in backend.iter_notifications(
-        db_path, app_filter
-    ):
+    for item in backend.iter_notifications(db_path, app_filter):
+        app_id, title, subtitle, body, _presented, delivered_date = item[:6]
+        meta = item[6] if len(item) > 6 else {}
+        body = enrich_discord_body(app_id, title, subtitle, body, meta)
         print_notification(app_id, title, subtitle, body, delivered_date, backend)
         count += 1
     if count == 0:

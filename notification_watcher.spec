@@ -29,6 +29,8 @@ a = Analysis(
         "PIL.ImageDraw",
         "notification_watcher.updater",
         "notification_watcher.native_update",
+        "notification_watcher.discord_embed",
+        "notification_watcher.discord_ax",
     ],
     hookspath=[],
     hooksconfig={},

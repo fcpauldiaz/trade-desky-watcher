@@ -5,6 +5,11 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
+from notification_watcher.discord_embed import (
+    empty_discord_meta,
+    meta_from_ref,
+    parse_discord_link,
+)
 from notification_watcher.types import DeliveredDate, Notification
 
 MAC_EPOCH_OFFSET = 978307200
@@ -118,6 +123,38 @@ def parse_notification_plist(data: bytes) -> dict[str, str]:
     return out
 
 
+def parse_discord_notification_ref(data: bytes) -> dict[str, str]:
+    meta = empty_discord_meta()
+    try:
+        plist = plistlib.loads(data)
+    except (plistlib.InvalidFileException, ValueError):
+        return meta
+    req = plist.get("req") if isinstance(plist, dict) else None
+    if not isinstance(req, dict):
+        return meta
+    meta["message_id"] = _to_str(req.get("iden"))
+    usda = req.get("usda")
+    if isinstance(usda, str):
+        usda = usda.encode("utf-8")
+    if not isinstance(usda, bytes) or not usda:
+        return meta
+    try:
+        inner = plistlib.loads(usda)
+    except (plistlib.InvalidFileException, ValueError):
+        return meta
+    objects = inner.get("$objects") if isinstance(inner, dict) else None
+    if not isinstance(objects, list):
+        return meta
+    for item in objects:
+        if isinstance(item, str) and "discord.com/channels/" in item:
+            parsed = parse_discord_link(item)
+            merged = meta_from_ref(parsed)
+            if not merged["message_id"]:
+                merged["message_id"] = meta["message_id"]
+            return merged
+    return meta
+
+
 def to_unix_timestamp(delivered_date: DeliveredDate) -> float | None:
     if delivered_date is None or delivered_date <= 0:
         return None
@@ -177,6 +214,7 @@ def iter_notifications(
                 parsed["body"],
                 row["presented"],
                 row["delivered_date"],
+                parse_discord_notification_ref(row["data"]),
             )
     finally:
         conn.close()

@@ -6,6 +6,7 @@ Trade Desky Watcher is a local utility. It does not operate a cloud service or c
 
 - **macOS**: Notification content from the local Notification Center SQLite database (app identifier, title, subtitle, body, delivery time). Requires Full Disk Access.
 - **Windows**: Notification content from the local `wpndatabase.db` file (app identifier, toast text, arrival time).
+- **Discord embeds**: For SPX3 / `#terminal2-alerts` banners that only include the embed title, the app reads matching messages from Discord desktop's local HTTP cache. If the message is not cached yet, it asks Discord to open that channel. On macOS, Accessibility can also read the visible embed text when Discord already has the channel loaded. Discord login tokens are not read.
 
 ## What leaves your device
 

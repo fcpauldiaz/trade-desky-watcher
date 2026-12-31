@@ -19,8 +19,10 @@ from notification_watcher.auth import (
     sign_in,
 )
 from notification_watcher.config import get_app_logger, get_log_path, load_config, save_config
+from notification_watcher.discord_ax import accessibility_trusted
 from notification_watcher.login import (
     is_launch_at_login_enabled,
+    open_accessibility_settings,
     open_full_disk_access_settings,
     repair_macos_launch_agent_if_needed,
     set_launch_at_login,
@@ -63,6 +65,17 @@ def prompt_full_disk_access() -> None:
     open_full_disk_access_settings()
 
 
+def prompt_accessibility() -> None:
+    rumps.alert(
+        "Accessibility helps capture alert details",
+        f"{APP_NAME} can read Chart time, Entry, and Signal from a Discord embed "
+        "when the channel is already open.\n\n"
+        "Click OK to open System Settings, then enable Trade Desky Watcher "
+        "under Privacy & Security → Accessibility.",
+    )
+    open_accessibility_settings()
+
+
 class NotificationWatcherApp(rumps.App):
     def __init__(self) -> None:
         icon = ASSETS_DIR / "icon.icns"
@@ -83,6 +96,7 @@ class NotificationWatcherApp(rumps.App):
         self._stop_thread = threading.Event()
         self._watcher_thread: threading.Thread | None = None
         self._fda_prompted = False
+        self._ax_prompted = False
         self._recent: list[tuple[str, str, str, str, float | None]] = []
         self._status = "Starting..."
 
@@ -105,6 +119,7 @@ class NotificationWatcherApp(rumps.App):
             None,
             rumps.MenuItem("Launch at login", callback=self._toggle_launch_at_login),
             rumps.MenuItem("Grant Full Disk Access...", callback=self._grant_full_disk_access),
+            rumps.MenuItem("Grant Accessibility...", callback=self._grant_accessibility),
             None,
             [
                 "Account",
@@ -174,6 +189,10 @@ class NotificationWatcherApp(rumps.App):
     def _grant_full_disk_access(self, _: rumps.MenuItem) -> None:
         prompt_full_disk_access()
         self._fda_prompted = True
+
+    def _grant_accessibility(self, _: rumps.MenuItem) -> None:
+        prompt_accessibility()
+        self._ax_prompted = True
 
     def _recheck_permissions(self, _: rumps.Timer) -> None:
         path = get_notification_db_path()
@@ -382,6 +401,9 @@ def main() -> None:
     if not can_read_notification_db(app._db_path):
         prompt_full_disk_access()
         app._fda_prompted = True
+    elif not accessibility_trusted():
+        prompt_accessibility()
+        app._ax_prompted = True
     app.run()
 
 

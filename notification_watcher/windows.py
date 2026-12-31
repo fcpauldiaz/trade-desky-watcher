@@ -4,6 +4,11 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
+from notification_watcher.discord_embed import (
+    empty_discord_meta,
+    meta_from_ref,
+    parse_discord_link,
+)
 from notification_watcher.types import DeliveredDate, Notification
 
 WINDOWS_FILETIME_OFFSET = 11644473600
@@ -62,6 +67,24 @@ def parse_notification_xml(payload: str) -> dict[str, str]:
     return out
 
 
+def parse_discord_notification_ref(payload: str) -> dict[str, str]:
+    meta = empty_discord_meta()
+    if not payload.strip():
+        return meta
+    parsed = parse_discord_link(payload)
+    if parsed.channel_id:
+        return meta_from_ref(parsed)
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError:
+        return meta
+    launch = root.attrib.get("launch") or ""
+    parsed = parse_discord_link(launch)
+    if parsed.channel_id:
+        return meta_from_ref(parsed)
+    return meta
+
+
 def to_unix_timestamp(arrival_time: DeliveredDate) -> float | None:
     if arrival_time is None or arrival_time <= 0:
         return None
@@ -109,7 +132,8 @@ def iter_notifications(
         cursor = conn.execute(sql, tuple(params))
         for row in cursor:
             app_id = row["app_id"] or ""
-            parsed = parse_notification_xml(_decode_payload(row["data"]))
+            payload = _decode_payload(row["data"])
+            parsed = parse_notification_xml(payload)
             yield (
                 app_id,
                 parsed["title"],
@@ -117,6 +141,7 @@ def iter_notifications(
                 parsed["body"],
                 None,
                 row["delivered_date"],
+                parse_discord_notification_ref(payload),
             )
     finally:
         conn.close()
