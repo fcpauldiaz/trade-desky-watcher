@@ -3,6 +3,7 @@
 ## 1.4.17
 
 - Capture Discord embed fields such as Chart time, Entry, and Signal for SPX3 alerts by reading Discord's local message cache and, when needed, opening the alert channel
+- Bundle macOS ApplicationServices so the packaged app can read visible Discord embed text
 
 ## 1.4.16
 
